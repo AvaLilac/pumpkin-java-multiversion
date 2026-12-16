@@ -71,7 +71,7 @@ jobs:
 
       - name: Update Pumpkin crate versions to 0.3
         working-directory: pumpkin-java-multiversion
-        run: sed -i 's/version = "0\.2/version = "0.3/g; s/= "\^0\.2"/= "^0.3"/g; s/= "0\.2\./= "0.3./g' Cargo.toml
+        run: sed -i -E '/^pumpkin-/ s/0\.2/0.3/g' Cargo.toml
 
       - name: Build WASM plugin (release)
         working-directory: pumpkin-java-multiversion
