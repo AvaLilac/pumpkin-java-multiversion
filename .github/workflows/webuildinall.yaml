@@ -37,23 +37,14 @@ jobs:
         with:
           path: pumpkin-java-multiversion
 
-      - name: Checkout Pumpkin dependency (last 26.3 / 0.2.x commit)
+      - name: Checkout Pumpkin 0.2.0+26.3-26.51 dependency
         uses: actions/checkout@v4
         with:
           repository: Pumpkin-MC/Pumpkin
+          ref: 0.2.0+26.3-26.51
           path: Pumpkin
           submodules: recursive
-          fetch-depth: 50
-
-      - name: Pin Pumpkin to last commit before 26.4 port
-        working-directory: Pumpkin
-        run: |
-          COMMIT=$(git log --grep="Port to 26.4" --format="%P" -n 1 | awk '{print $1}')
-          if [ -z "$COMMIT" ]; then
-            COMMIT=$(git log -S 'version = "0.2.' --format="%H" -n 1 Cargo.toml)
-          fi
-          echo "Checking out Pumpkin 26.3 commit: $COMMIT"
-          git checkout "$COMMIT"
+          fetch-depth: 1
 
       # build.rs runs the data generator of server jars before 1.19.4
       - name: Setup Java
