@@ -37,14 +37,21 @@ jobs:
         with:
           path: pumpkin-java-multiversion
 
-      - name: Checkout Pumpkin 0.2.0+26.3-26.51 dependency
+      - name: Checkout Pumpkin dependency
         uses: actions/checkout@v4
         with:
           repository: Pumpkin-MC/Pumpkin
-          ref: 0.2.0+26.3-26.51
           path: Pumpkin
           submodules: recursive
-          fetch-depth: 1
+          fetch-depth: 150
+
+      - name: Checkout final 0.2.x (26.3) commit before 0.3.0
+        working-directory: Pumpkin
+        run: |
+          BUMP_COMMIT=$(git log -S 'version = "0.2.' --format="%H" -n 1 Cargo.toml)
+          echo "Found 0.3.0 bump at: $BUMP_COMMIT"
+          git checkout "${BUMP_COMMIT}~1"
+          git log -n 1 --oneline
 
       # build.rs runs the data generator of server jars before 1.19.4
       - name: Setup Java
