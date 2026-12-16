@@ -32,14 +32,16 @@ jobs:
             continue_on_error: true
     continue-on-error: ${{ matrix.continue_on_error }}
     steps:
-      - name: Checkout repository
+      - name: Checkout plugin repository
         uses: actions/checkout@v4
+        with:
+          path: pumpkin-java-multiversion
 
-      - name: Clone Pumpkin dependency
+      - name: Checkout Pumpkin dependency
         uses: actions/checkout@v4
         with:
           repository: Pumpkin-MC/Pumpkin
-          path: ../Pumpkin
+          path: Pumpkin
           submodules: recursive
           fetch-depth: 1
 
@@ -53,8 +55,8 @@ jobs:
       - name: Cache extracted vanilla datapacks
         uses: actions/cache@v4
         with:
-          path: assets/datapacks
-          key: vanilla-datapacks-${{ hashFiles('build.rs', 'build/vanilla.rs') }}
+          path: pumpkin-java-multiversion/assets/datapacks
+          key: vanilla-datapacks-${{ hashFiles('pumpkin-java-multiversion/build.rs', 'pumpkin-java-multiversion/build/vanilla.rs') }}
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -64,12 +66,15 @@ jobs:
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
+          workspaces: pumpkin-java-multiversion
           key: ${{ matrix.target }}
 
       - name: Build WASM plugin (release)
+        working-directory: pumpkin-java-multiversion
         run: cargo build --release --target ${{ matrix.target }}
 
       - name: Prepare artifact
+        working-directory: pumpkin-java-multiversion
         run: |
           mkdir -p dist
           cp "target/${{ matrix.target }}/release/pumpkin_java_multiversion.wasm" "dist/${{ matrix.filename }}"
@@ -79,4 +84,4 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           compression-level: 9
-          path: dist/${{ matrix.filename }}
+          path: pumpkin-java-multiversion/dist/${{ matrix.filename }}
